@@ -111,6 +111,7 @@ sections.forEach((section) => observer.observe(section));
   let height = 0;
   let windTarget = 0;
   let windCurrent = 0;
+  let stormBoost = 0;
 
   function createFlake(randomY = false) {
     const depth = Math.random(); // 0 = far, 1 = near
@@ -178,13 +179,21 @@ sections.forEach((section) => observer.observe(section));
 
     ctx.clearRect(0, 0, width, height);
     windCurrent += (windTarget - windCurrent) * 0.03;
+    if (stormBoost > 0.01) {
+      stormBoost *= 0.985;
+    } else {
+      stormBoost = 0;
+    }
+
+    const speedMult = 1 + stormBoost * 2.4;
+    const swirlWind = windCurrent + stormBoost * 2.8;
 
     for (let i = 0; i < flakes.length; i += 1) {
       const f = flakes[i];
-      f.swayPhase += f.swaySpeed;
-      f.x += Math.sin(f.swayPhase) * f.swayAmp + windCurrent * (0.4 + f.r * 0.18);
-      f.y += f.speedY;
-      f.rotation += f.rotSpeed;
+      f.swayPhase += f.swaySpeed * speedMult;
+      f.x += Math.sin(f.swayPhase) * f.swayAmp + swirlWind * (0.4 + f.r * 0.18);
+      f.y += f.speedY * speedMult;
+      f.rotation += f.rotSpeed * speedMult;
 
       if (f.y > height + 16) {
         flakes[i] = createFlake(false);
@@ -281,8 +290,40 @@ sections.forEach((section) => observer.observe(section));
     { passive: true },
   );
 
-  // 5. Interactive Christmas Gift Box & Greeting Toast
+  // 5. Gentle Web Audio Music-Box Christmas Chime (only on explicit user click)
+  let audioCtx = null;
+  function playFestiveChime(notes = [659.25, 659.25, 659.25, 783.99, 1046.5]) {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      const now = audioCtx.currentTime;
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.12 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.12);
+        osc.stop(now + idx * 0.12 + 0.48);
+      });
+    } catch {
+      // ignore audio context restrictions
+    }
+  }
+
+  // 6. Interactive Christmas Gift Box, Christmas Tree Snowstorm & Greeting Toast
   const giftBtn = document.querySelector("[data-xmas-gift]");
+  const treeBtn = document.querySelector("[data-xmas-tree]");
   const toast = document.querySelector("[data-xmas-toast]");
   const toastClose = document.querySelector("[data-xmas-toast-close]");
   let toastTimer = null;
@@ -295,7 +336,8 @@ sections.forEach((section) => observer.observe(section));
   giftBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
     const rect = giftBtn.getBoundingClientRect();
-    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, 75);
+    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, 82);
+    playFestiveChime([523.25, 659.25, 783.99, 1046.5]);
     if (toast) {
       const willShow = !toast.classList.contains("is-visible");
       toast.classList.toggle("is-visible", willShow);
@@ -306,7 +348,57 @@ sections.forEach((section) => observer.observe(section));
     }
   });
 
+  treeBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const rect = treeBtn.getBoundingClientRect();
+    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, 95);
+    playFestiveChime([659.25, 659.25, 659.25, 783.99, 1046.5]);
+    if (xmasEnabled && !reducedMotion) {
+      stormBoost = 1;
+      // Add extra temporary snow burst flakes
+      for (let i = 0; i < 24 && flakes.length < 180; i += 1) {
+        flakes.push(createFlake(false));
+      }
+    }
+  });
+
   toastClose?.addEventListener("click", hideToast);
+
+  // 7. Live Christmas Countdown (Heiligabend – 24. Dezember)
+  const countdownEl = document.querySelector("[data-xmas-countdown]");
+  if (countdownEl) {
+    const daysEl = countdownEl.querySelector("[data-cd-days]");
+    const hoursEl = countdownEl.querySelector("[data-cd-hours]");
+    const minsEl = countdownEl.querySelector("[data-cd-mins]");
+    const secsEl = countdownEl.querySelector("[data-cd-secs]");
+
+    function updateCountdown() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const eve = new Date(y, 11, 24, 0, 0, 0);
+      const afterXmas = new Date(y, 11, 27, 0, 0, 0);
+
+      if (now >= eve && now < afterXmas) {
+        countdownEl.innerHTML = `<strong style="color:#ffe0a8;font-size:1rem;">🎄 Frohe Weihnachten! ✨</strong>`;
+        return;
+      }
+
+      const target = now >= afterXmas ? new Date(y + 1, 11, 24, 0, 0, 0) : eve;
+      const diff = Math.max(0, target.getTime() - now.getTime());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+
+      if (daysEl) daysEl.textContent = String(days).padStart(2, "0");
+      if (hoursEl) hoursEl.textContent = String(hours).padStart(2, "0");
+      if (minsEl) minsEl.textContent = String(mins).padStart(2, "0");
+      if (secsEl) secsEl.textContent = String(secs).padStart(2, "0");
+    }
+
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+  }
 
   let resizeTimer = null;
   window.addEventListener("resize", () => {

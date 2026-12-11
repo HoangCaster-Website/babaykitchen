@@ -1663,8 +1663,9 @@ body.xmas-paused .snow-canvas,
 body.xmas-paused .xmas-lights,
 body.xmas-paused .hero-ornaments,
 body.xmas-paused .hero-bokeh,
+body.xmas-paused .hero-aurora,
 body.xmas-paused .santa-sleigh-layer,
-body.xmas-paused .xmas-gift-btn {
+body.xmas-paused .xmas-floating-dock {
   opacity: 0;
   pointer-events: none;
 }
@@ -2146,12 +2147,88 @@ body.xmas-paused .xmas-gift-btn {
   pointer-events: none;
 }
 
-/* 4. Interactive Floating Gift Box & Holiday Greeting Toast */
-.xmas-gift-btn {
+/* 4. Interactive Floating Dock (Christmas Tree + Gift Box) & Holiday Greeting Toast */
+.xmas-floating-dock {
   position: fixed;
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: opacity 300ms ease;
+}
+
+.xmas-tree-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 2px solid rgb(255 224 168 / 0.72);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #1d5c42, #0d2e20);
+  box-shadow: 0 10px 24px rgb(10 34 23 / 0.42), 0 0 18px rgb(255 209 102 / 0.3);
+  cursor: pointer;
+  padding: 5px;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.xmas-tree-btn:hover,
+.xmas-tree-btn:focus-visible {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 14px 28px rgb(10 34 23 / 0.52), 0 0 26px rgb(255 209 102 / 0.58);
+}
+
+.xmas-tree-svg {
+  width: 34px;
+  height: 38px;
+  overflow: visible;
+}
+
+.xmas-tree-svg .tree-star {
+  transform-origin: 24px 11px;
+  filter: drop-shadow(0 0 4px #ffd166);
+  animation: star-pulse 2.2s ease-in-out infinite alternate;
+}
+
+.xmas-tree-svg .tree-orn {
+  animation: orn-blink 1.5s ease-in-out infinite alternate;
+}
+
+.xmas-tree-svg .o2 {
+  animation-delay: 0.35s;
+}
+.xmas-tree-svg .o3 {
+  animation-delay: 0.7s;
+}
+.xmas-tree-svg .o4 {
+  animation-delay: 1.05s;
+}
+.xmas-tree-svg .o5 {
+  animation-delay: 0.5s;
+}
+
+@keyframes star-pulse {
+  from {
+    transform: scale(0.92);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes orn-blink {
+  from {
+    opacity: 0.38;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.xmas-gift-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -2300,9 +2377,18 @@ body.xmas-paused .xmas-gift-btn {
 }
 
 @media (max-width: 560px) {
-  .xmas-gift-btn {
+  .xmas-floating-dock {
     right: 0.85rem;
     bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    gap: 0.45rem;
+  }
+
+  .xmas-tree-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .xmas-gift-btn {
     padding: 0.55rem 0.82rem;
     font-size: 0.8rem;
   }
@@ -2318,14 +2404,198 @@ body.xmas-paused .xmas-gift-btn {
   }
 }
 
+/* 7. Hero Northern Lights / Festive Aurora */
+.hero-aurora {
+  position: absolute;
+  inset: -15% -10% 35% -10%;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 60% 45% at 22% 28%, rgb(46 213 135 / 0.22), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 72% 22%, rgb(255 209 102 / 0.2), transparent 65%),
+    radial-gradient(ellipse 45% 35% at 50% 15%, rgb(224 62 54 / 0.16), transparent 68%);
+  filter: blur(26px);
+  pointer-events: none;
+  animation: aurora-drift 14s ease-in-out infinite alternate;
+  transition: opacity 320ms ease;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-3%, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(3%, 4%, 0) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-2%, -2%, 0) scale(1.02);
+    opacity: 0.78;
+  }
+}
+
+/* 8. Festive Christmas Countdown Bar */
+.xmas-countdown {
+  background: linear-gradient(90deg, #0f3223 0%, #174934 50%, #0f3223 100%);
+  border-bottom: 1px solid rgb(255 224 168 / 0.28);
+  color: #fffaf4;
+  padding: 0.85rem 0;
+}
+
+.xmas-countdown-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.4rem;
+}
+
+.xmas-countdown-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.96rem;
+  color: #ffe0a8;
+}
+
+.xmas-bell {
+  display: inline-block;
+  font-size: 1.15rem;
+  transform-origin: top center;
+  animation: bell-ring 3.6s ease-in-out infinite;
+}
+
+@keyframes bell-ring {
+  0%,
+  75%,
+  100% {
+    transform: rotate(0deg);
+  }
+  80% {
+    transform: rotate(16deg);
+  }
+  85% {
+    transform: rotate(-14deg);
+  }
+  90% {
+    transform: rotate(10deg);
+  }
+  95% {
+    transform: rotate(-6deg);
+  }
+}
+
+.xmas-countdown-timer {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.xmas-countdown-timer > div {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  border: 1px solid rgb(255 224 168 / 0.32);
+  border-radius: 8px;
+  background: rgb(255 250 244 / 0.08);
+  padding: 0.35rem 0.5rem;
+  line-height: 1.1;
+}
+
+.xmas-countdown-timer span {
+  color: #ffe0a8;
+  font-size: 1.12rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.xmas-countdown-timer small {
+  color: rgb(255 250 244 / 0.72);
+  font-size: 0.68rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  margin-top: 0.1rem;
+}
+
+/* 9. Festive Candy-Cane & Snowflake Section Dividers */
+.xmas-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 0.55rem 1rem;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgb(184 50 39 / 0.09) 0px,
+      rgb(184 50 39 / 0.09) 10px,
+      transparent 10px,
+      transparent 20px,
+      rgb(20 63 45 / 0.07) 20px,
+      rgb(20 63 45 / 0.07) 30px,
+      transparent 30px,
+      transparent 40px
+    ),
+    #f7f3ea;
+  border-top: 1px solid rgb(212 162 76 / 0.32);
+  border-bottom: 1px solid rgb(212 162 76 / 0.32);
+  color: var(--accent);
+  font-size: 0.92rem;
+  letter-spacing: 0.15em;
+}
+
+.xmas-divider span:nth-child(even) {
+  color: #c59132;
+}
+
+/* 10. Decorative Evergreen & Holly Corner Garlands */
+.menu-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.xmas-garland {
+  position: absolute;
+  top: 0;
+  width: clamp(78px, 11vw, 130px);
+  height: clamp(78px, 11vw, 130px);
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 4px 10px rgb(20 63 45 / 0.18));
+}
+
+.xmas-garland-left {
+  left: 0;
+}
+
+.xmas-garland-right {
+  right: 0;
+}
+
+@media (max-width: 640px) {
+  .xmas-countdown-inner {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .xmas-countdown-timer > div {
+    min-width: 50px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .santa-sleigh-layer,
   .hero-bokeh,
+  .hero-aurora,
   .xmas-dust {
     display: none !important;
   }
 
-  .xmas-gift-btn {
+  .xmas-gift-btn,
+  .xmas-bell,
+  .xmas-tree-svg .tree-star,
+  .xmas-tree-svg .tree-orn {
     animation: none !important;
   }
 }

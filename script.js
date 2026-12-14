@@ -58,6 +58,17 @@ const observer = new IntersectionObserver(
 
 sections.forEach((section) => observer.observe(section));
 
+// Keep the contact bar out of the way while the hero's own actions are visible.
+const mobileActions = document.querySelector(".mobile-actions");
+const hero = document.querySelector(".hero");
+if (hero && mobileActions) {
+  const heroObserver = new IntersectionObserver(
+    ([entry]) => mobileActions.classList.toggle("is-visible", !entry.isIntersecting),
+    { rootMargin: `-${header?.offsetHeight || 70}px 0px 0px` },
+  );
+  heroObserver.observe(hero);
+}
+
 /* =========================================================
    Christmas Effects: Fairy Lights, Canvas Snowfall & Sparkles
    ========================================================= */

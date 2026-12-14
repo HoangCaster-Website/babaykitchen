@@ -477,6 +477,7 @@ button {
 
 .menu-group {
   display: flex;
+  scroll-margin-top: 3.5rem;
   min-width: 0;
   flex-direction: column;
   gap: 0.95rem;
@@ -1386,6 +1387,8 @@ address strong {
 .menu-item p {
   max-width: 58ch;
   color: #535a53;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .menu-item strong {
@@ -1414,6 +1417,17 @@ address strong {
 
 .menu-item.featured-dish .dish-thumb {
   box-shadow: 0 0 0 3px var(--leaf-deep);
+}
+
+#banh-mi .dish-thumb {
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#banh-mi .dish-thumb img {
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgb(29 33 30 / 0.16));
 }
 
 .featured-allergens {
@@ -2552,7 +2566,7 @@ body.xmas-paused .xmas-floating-dock {
 /* 10. Decorative Evergreen & Holly Corner Garlands */
 .menu-section {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .xmas-garland {

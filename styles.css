@@ -1756,10 +1756,17 @@ body.xmas-paused .xmas-lights,
 body.xmas-paused .hero-ornaments,
 body.xmas-paused .hero-bokeh,
 body.xmas-paused .hero-aurora,
-body.xmas-paused .santa-sleigh-layer,
-body.xmas-paused .xmas-floating-dock {
+body.xmas-paused .santa-sleigh-layer {
   opacity: 0;
   pointer-events: none;
+}
+
+body.xmas-paused .xmas-tree-btn {
+  display: none;
+}
+
+body.xmas-paused .xmas-gift-btn {
+  animation: none;
 }
 
 /* Santa hat perched on brand logo */
@@ -2239,7 +2246,7 @@ body.xmas-paused .xmas-floating-dock {
   pointer-events: none;
 }
 
-/* 4. Interactive Floating Dock (Christmas Tree + Gift Box) & Holiday Greeting Toast */
+/* 4. Christmas tree, gift button and greeting card */
 .xmas-floating-dock {
   position: fixed;
   right: 1.25rem;
@@ -2369,64 +2376,180 @@ body.xmas-paused .xmas-floating-dock {
   }
 }
 
-.xmas-toast {
-  position: fixed;
-  right: 1.25rem;
-  bottom: 4.9rem;
-  z-index: 65;
-  width: min(340px, calc(100vw - 2rem));
-  border: 1.5px solid rgb(255 224 168 / 0.55);
-  border-radius: 14px;
-  background: linear-gradient(145deg, #143f2d 0%, #0d2b1e 100%);
-  color: #fffaf4;
-  padding: 1rem 1.1rem;
-  box-shadow: 0 20px 44px rgb(7 22 15 / 0.42);
-  transform: translateY(18px) scale(0.96);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.1), opacity 220ms ease;
+html:has(.xmas-greeting[open]) {
+  overflow: hidden;
 }
 
-.xmas-toast.is-visible {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-  pointer-events: auto;
+.xmas-greeting {
+  --card-height: calc(100dvh - 2rem);
+  width: min(62rem, 94vw);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e4c184;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--leaf-deep);
+  box-shadow: 0 24px 90px rgb(0 15 9 / 0.55);
 }
 
-.xmas-toast-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
+.xmas-greeting::backdrop {
+  background: rgb(2 20 14 / 0.68);
+  backdrop-filter: blur(6px);
 }
 
-.xmas-toast-head strong {
-  color: #ffe0a8;
-  font-size: 0.96rem;
+body:not(.xmas-paused) .xmas-greeting[open] {
+  animation: greeting-arrive 400ms ease-out;
 }
 
-.xmas-toast-close {
-  display: inline-grid;
+@keyframes greeting-arrive {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+}
+
+.greeting-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-height: var(--card-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #003528;
+}
+
+/* Keep the close button in reach unless it would cover the letter while scrolling. */
+@media (max-height: 35rem) {
+  .greeting-card {
+    position: relative;
+  }
+}
+
+.greeting-art {
+  position: relative;
+  align-self: center;
+  display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(255 250 244 / 0.12);
-  color: #fffaf4;
-  cursor: pointer;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 12%;
+  color: #ffe0a8;
+  text-align: center;
+  font: italic clamp(1.5rem, 4vw, 2.5rem)/1.3 Georgia, serif;
 }
 
-.xmas-toast-close:hover {
-  background: rgb(255 250 244 / 0.24);
+/* Keep the greeting readable while the artwork loads or if it is unavailable. */
+.greeting-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("images/christmas-greeting.webp") center / contain no-repeat;
 }
 
-.xmas-toast p {
+.greeting-letter {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  padding: 2.25rem clamp(2rem, 4vw, 3.25rem);
+  background: radial-gradient(ellipse, #fffdf7 40%, #faf0dc);
+  text-align: center;
+  font: 1.125rem/1.45 Georgia, "Times New Roman", serif;
+}
+
+.greeting-letter h2 {
   margin: 0;
-  color: rgb(255 250 244 / 0.88);
-  font-size: 0.86rem;
-  line-height: 1.5;
+  font: 400 3.5rem/1.1 "Great Vibes", Georgia, serif;
+}
+
+.greeting-lotus {
+  width: 9rem;
+  color: #b98a3f;
+  margin-top: -0.5rem;
+}
+
+.greeting-letter p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.greeting-signature {
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.greeting-signature span {
+  color: var(--accent);
+}
+
+.greeting-signature strong {
+  font-style: normal;
+}
+
+.xmas-greeting button {
+  cursor: pointer;
+  min-height: 44px;
+  border: 0;
+  border-radius: 99px;
+}
+
+.greeting-close {
+  position: absolute;
+  z-index: 1;
+  right: 0.5rem;
+  top: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  color: var(--leaf-deep);
+  background: var(--surface);
+}
+
+.greeting-thanks {
+  margin-top: 0.35rem;
+  padding: 0.8rem 1.75rem;
+  background: var(--leaf-deep);
+  color: var(--surface);
+  font: 600 0.925rem/1.4 var(--font-sans);
+}
+
+.xmas-greeting button:hover {
+  background: var(--leaf);
+  color: white;
+}
+
+.xmas-greeting button:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+  .greeting-letter {
+    font-size: 1rem;
+    gap: 0.65rem;
+    padding: 2rem 1.5rem 1.5rem;
+  }
+
+  .greeting-letter h2 {
+    font-size: 2.8rem;
+  }
+}
+
+@media (max-width: 800px) {
+  .xmas-greeting {
+    width: min(26rem, calc(100vw - 1.5rem));
+  }
+
+  .greeting-card {
+    grid-template-columns: 1fr;
+  }
+
+  .greeting-letter {
+    padding: 1.25rem;
+    line-height: 1.38;
+  }
+
+  .greeting-close {
+    box-shadow: 0 2px 10px rgb(0 15 9 / 0.25);
+  }
 }
 
 /* 5. Cursor Fairy Dust Trail */
@@ -2474,10 +2597,6 @@ body.xmas-paused .xmas-floating-dock {
     gap: 0.45rem;
   }
 
-  body.xmas-paused .xmas-floating-dock {
-    display: none;
-  }
-
   .xmas-tree-btn {
     width: 44px;
     height: 44px;
@@ -2491,11 +2610,6 @@ body.xmas-paused .xmas-floating-dock {
 }
 
 @media (max-width: 560px) {
-  .xmas-toast {
-    right: 0.85rem;
-    bottom: calc(5.2rem + env(safe-area-inset-bottom));
-  }
-
   .santa-sleigh {
     width: 165px;
     height: 44px;

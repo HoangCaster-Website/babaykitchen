@@ -332,32 +332,53 @@ if (hero && mobileActions) {
     }
   }
 
-  // 6. Interactive Christmas Gift Box, Christmas Tree Snowstorm & Greeting Toast
+  // 6. Christmas card and tree
   const giftBtn = document.querySelector("[data-xmas-gift]");
   const treeBtn = document.querySelector("[data-xmas-tree]");
-  const toast = document.querySelector("[data-xmas-toast]");
-  const toastClose = document.querySelector("[data-xmas-toast-close]");
-  let toastTimer = null;
+  const greeting = document.getElementById("xmas-greeting");
 
-  function hideToast() {
-    toast?.classList.remove("is-visible");
-    window.clearTimeout(toastTimer);
-  }
-
-  giftBtn?.addEventListener("click", (event) => {
-    event.stopPropagation();
-    const rect = giftBtn.getBoundingClientRect();
-    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, 82);
-    playFestiveChime([523.25, 659.25, 783.99, 1046.5]);
-    if (toast) {
-      const willShow = !toast.classList.contains("is-visible");
-      toast.classList.toggle("is-visible", willShow);
-      window.clearTimeout(toastTimer);
-      if (willShow) {
-        toastTimer = window.setTimeout(hideToast, 7500);
+  if (greeting?.showModal) {
+    function openGreeting() {
+      greeting.showModal();
+      greeting.querySelector(".greeting-card").scrollTop = 0;
+      try {
+        sessionStorage.setItem("bbk-greeting-seen", "true");
+      } catch {
+        // The card also works when storage is blocked.
       }
     }
-  });
+
+    giftBtn?.addEventListener("click", () => {
+      openGreeting();
+      playFestiveChime([523.25, 659.25, 783.99, 1046.5]);
+    });
+    greeting.querySelector(".greeting-close").addEventListener("click", () => greeting.close());
+    greeting.addEventListener("click", (event) => {
+      if (event.target === greeting) greeting.close();
+    });
+    greeting.querySelector(".greeting-thanks").addEventListener("click", (event) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      greeting.close();
+      if (xmasEnabled && !reducedMotion) {
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, 82);
+      }
+    });
+
+    // Welcome home-page visitors in December and on New Year's Day in Braunschweig.
+    const today = new Intl.DateTimeFormat("en", {
+      timeZone: "Europe/Berlin", month: "numeric", day: "numeric",
+    }).formatToParts(new Date());
+    const month = today.find((part) => part.type === "month").value;
+    const day = today.find((part) => part.type === "day").value;
+    const festiveSeason = month === "12" || (month === "1" && day === "1");
+    if (festiveSeason && (!location.hash || location.hash === "#home")) {
+      try {
+        if (!sessionStorage.getItem("bbk-greeting-seen")) openGreeting();
+      } catch {
+        // Without a session preference, leave opening to the gift button.
+      }
+    }
+  }
 
   treeBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -372,8 +393,6 @@ if (hero && mobileActions) {
       }
     }
   });
-
-  toastClose?.addEventListener("click", hideToast);
 
   // 7. Live Christmas Countdown (Heiligabend – 24. Dezember)
   const countdownEl = document.querySelector("[data-xmas-countdown]");

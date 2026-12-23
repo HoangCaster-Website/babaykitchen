@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://unpkg.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Great+Vibes&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
     <script src="script.js" defer></script>
@@ -204,7 +204,7 @@
               </svg>
             </button>
 
-            <button class="xmas-gift-btn" type="button" aria-label="Weihnachtsgruß öffnen" data-xmas-gift>
+            <button class="xmas-gift-btn" type="button" aria-haspopup="dialog" aria-controls="xmas-greeting" data-xmas-gift>
               <i data-lucide="gift" aria-hidden="true"></i>
               <span>Frohe Weihnachten</span>
             </button>
@@ -769,16 +769,35 @@
       </a>
     </nav>
 
-    <aside class="xmas-toast" role="status" aria-live="polite" data-xmas-toast>
-      <div class="xmas-toast-head">
-        <strong>🎄 Frohe Weihnachten!</strong>
-        <button class="xmas-toast-close" type="button" aria-label="Schließen" data-xmas-toast-close>✕</button>
+    <dialog class="xmas-greeting" id="xmas-greeting" aria-label="Weihnachtsgruß von Bà Bảy Kitchen">
+      <div class="greeting-card">
+        <button class="greeting-close" type="button" aria-label="Schließen" autofocus>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 4l12 12M16 4 4 16" />
+          </svg>
+        </button>
+        <div class="greeting-art">Frohe Weihnachten &amp; ein glückliches neues Jahr!</div>
+        <div class="greeting-letter">
+          <h2>Liebe Gäste,</h2>
+          <svg class="greeting-lotus" viewBox="0 0 160 24" fill="currentColor" aria-hidden="true">
+            <path d="M0 14l56-1v2zm160 0-56 1v-2zM80 1Q69 12 80 20Q91 12 80 1M71 7l2 1q-2 7 4 12Q66 17 66 5zM89 7l-2 1q2 7-4 12Q94 17 94 5zM65 13q2 6 11 9-10 1-15-9zm30 0q-2 6-11 9 10 1 15-9z"/>
+          </svg>
+          <p>
+            Von Herzen bedanken wir uns bei all unseren Gästen für Ihre Treue, Ihre Unterstützung
+            und die vielen schönen Begegnungen in diesem Jahr.
+          </p>
+          <p>
+            Wir wünschen Ihnen und Ihren Familien besinnliche Feiertage, viel Gesundheit,
+            Glück und Freude im neuen Jahr.
+          </p>
+          <p class="greeting-signature">
+            Von Herzen <span aria-hidden="true">♥</span><br />
+            <strong>Ihr Bà Bảy Kitchen Team</strong>
+          </p>
+          <button class="greeting-thanks" type="button">Danke, gleichfalls!</button>
+        </div>
       </div>
-      <p>
-        Herzliche Weihnachtsgrüße von Bà Bảy Kitchen! Genießen Sie unseren heißen Ingwertee
-        in der kalten Jahreszeit. ✨
-      </p>
-    </aside>
+    </dialog>
 
     <footer class="site-footer">
       <div class="footer-trees" aria-hidden="true"></div>

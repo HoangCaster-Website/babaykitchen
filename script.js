@@ -341,11 +341,6 @@ if (hero && mobileActions) {
     function openGreeting() {
       greeting.showModal();
       greeting.querySelector(".greeting-card").scrollTop = 0;
-      try {
-        sessionStorage.setItem("bbk-greeting-seen", "true");
-      } catch {
-        // The card also works when storage is blocked.
-      }
     }
 
     giftBtn?.addEventListener("click", () => {
@@ -364,20 +359,14 @@ if (hero && mobileActions) {
       }
     });
 
-    // Welcome home-page visitors in December and on New Year's Day in Braunschweig.
+    // Show once per page load in December and on New Year's Day in Braunschweig.
     const today = new Intl.DateTimeFormat("en", {
       timeZone: "Europe/Berlin", month: "numeric", day: "numeric",
     }).formatToParts(new Date());
     const month = today.find((part) => part.type === "month").value;
     const day = today.find((part) => part.type === "day").value;
     const festiveSeason = month === "12" || (month === "1" && day === "1");
-    if (festiveSeason && (!location.hash || location.hash === "#home")) {
-      try {
-        if (!sessionStorage.getItem("bbk-greeting-seen")) openGreeting();
-      } catch {
-        // Without a session preference, leave opening to the gift button.
-      }
-    }
+    if (festiveSeason) openGreeting();
   }
 
   treeBtn?.addEventListener("click", (event) => {
